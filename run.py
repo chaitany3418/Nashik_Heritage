@@ -1,8 +1,22 @@
 import os
-from app import create_app, db
+import traceback
+from flask import Flask, jsonify
 
-env = os.environ.get("FLASK_ENV", "development")
-app = create_app(env)
+try:
+    from app import create_app, db
+
+    env = os.environ.get("FLASK_ENV", "development")
+    app = create_app(env)
+except Exception:
+    _startup_error = traceback.format_exc()
+    print("STARTUP_ERROR:", _startup_error, flush=True)
+    app = Flask(__name__)
+
+    @app.route("/", defaults={"path": ""})
+    @app.route("/<path:path>")
+    def _startup_err_view(path):
+        return jsonify({"status": "startup_error", "error": _startup_error}), 500
+
 
 if __name__ == "__main__":
     with app.app_context():
