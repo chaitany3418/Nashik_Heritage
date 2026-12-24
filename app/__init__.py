@@ -128,26 +128,36 @@ def create_app(config_name: str = "default") -> Flask:
         return render_template("errors/500.html"), 500
 
     # Lazy DB initialization so module import never fails on serverless platforms
+    import threading
+    _init_lock = threading.Lock()
     app._db_ready = False
     app._db_error = None
 
     @app.before_request
     def ensure_db_ready():
         from flask import request
-        if request.path == "/api/health":
+        if request.path == "/api/health" or app._db_ready:
             return
-        if app._db_ready:
-            return
-        try:
-            from app.models import Attraction
-            from app.seed_data import seed_database
-            db.create_all()
-            if Attraction.query.count() == 0:
-                seed_database()
-            app._db_ready = True
-        except Exception:
-            import traceback
-            app._db_error = traceback.format_exc()
-            print("DB_INIT_ERROR:", app._db_error, flush=True)
+        with _init_lock:
+            if app._db_ready:
+                return
+            try:
+                from app.models import Attraction
+                from app.seed_data import seed_database
+                db.create_all()
+                if Attraction.query.count() == 0:
+                    seed_database()
+                app._db_ready = True
+                app._db_error = None
+            except Exception:
+                db.session.rollback()
+                from app.models import Attraction
+                if Attraction.query.count() > 0:
+                    app._db_ready = True
+                    app._db_error = None
+                else:
+                    import traceback
+                    app._db_error = traceback.format_exc()
+                    print("DB_INIT_ERROR:", app._db_error, flush=True)
 
     return app
