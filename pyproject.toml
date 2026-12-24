@@ -1,0 +1,8 @@
+[project]
+name = "nashik-heritage-explorer"
+version = "1.0.0"
+description = "Premium Tourism & Local Heritage platform for Nashik, Maharashtra"
+requires-python = ">=3.12"
+
+[tool.vercel]
+entrypoint = "run:app"

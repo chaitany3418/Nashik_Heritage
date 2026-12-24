@@ -6,17 +6,18 @@ BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 load_dotenv(os.path.join(BASE_DIR, ".env"))
 
 
+IS_VERCEL = bool(os.environ.get("VERCEL"))
+
+
 class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY", "nashik-heritage-luxury-secret-key-2026-change-in-prod")
-    SQLALCHEMY_DATABASE_URI = os.environ.get(
-        "DATABASE_URL",
-        f"sqlite:///{os.path.join(BASE_DIR, 'nashik_heritage.db')}"
-    )
+    _default_db = "/tmp/nashik_heritage.db" if IS_VERCEL else os.path.join(BASE_DIR, "nashik_heritage.db")
+    SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL", f"sqlite:///{_default_db}")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
 
     # Uploads
-    UPLOAD_FOLDER = os.path.join(BASE_DIR, "app", "static", "uploads")
+    UPLOAD_FOLDER = "/tmp/uploads" if IS_VERCEL else os.path.join(BASE_DIR, "app", "static", "uploads")
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16 MB max
     ALLOWED_IMAGE_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "gif"}
     ALLOWED_MODEL_EXTENSIONS = {"glb", "gltf"}
