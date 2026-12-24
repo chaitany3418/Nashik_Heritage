@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}{{ attraction.name }} — Nashik Heritage Explorer{% endblock %}
+
+{% block content %}
+<section class="page-hero" style="padding-bottom:3rem;">
+  <div class="container-lux">
+    <a href="{{ url_for('attractions.list_attractions') }}" class="small d-inline-flex align-items-center gap-1 mb-3" style="color:var(--gold-light);">
+      <i data-lucide="arrow-left" style="width:14px;height:14px;"></i> Back to Attractions
+    </a>
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <span class="section-eyebrow" style="color:var(--gold-light);">{{ attraction.category }} · {{ attraction.destination.name }}</span>
+        <h1>{{ attraction.name }}</h1>
+        <p>{{ attraction.short_description }}</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn-outline-lux btn-fav-toggle {% if is_fav %}active{% endif %}" data-attraction-id="{{ attraction.id }}">
+          <i data-lucide="heart" style="width:16px;height:16px;{% if is_fav %}fill:#D6AD60;{% endif %}"></i> {% if is_fav %}Saved{% else %}Save{% endif %}
+        </button>
+        {% if attraction.model_3d_key %}
+          <a href="{{ url_for('heritage.explorer_3d', model=attraction.model_3d_key) }}" class="btn-gold">
+            <i data-lucide="box" style="width:16px;height:16px;"></i> View 3D Model
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad-sm">
+  <div class="container-lux">
+    <div class="row g-4">
+      <!-- Main Content -->
+      <div class="col-lg-8">
+        <div class="rounded-4 overflow-hidden shadow mb-4" style="aspect-ratio:16/9;">
+          <img src="{{ attraction.image_url }}" alt="{{ attraction.name }}" class="w-100 h-100 object-fit-cover">
+        </div>
+
+        <div class="form-lux mb-4">
+          <h2 class="h3 mb-3">About {{ attraction.name }}</h2>
+          <p>{{ attraction.description }}</p>
+          {% if attraction.historical_info %}
+            <h3 class="h5 mt-4 mb-2" style="color:var(--gold-dark);">Historical Significance</h3>
+            <p class="mb-0 text-muted">{{ attraction.historical_info }}</p>
+          {% endif %}
+        </div>
+
+        <!-- Google Maps Embed -->
+        {% if attraction.latitude and attraction.longitude %}
+          <div class="form-lux mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h3 class="h4 mb-0">Location & Map</h3>
+              <a href="https://www.google.com/maps?q={{ attraction.latitude }},{{ attraction.longitude }}" target="_blank" rel="noopener" class="small fw-bold" style="color:var(--forest);">Open in Google Maps ↗</a>
+            </div>
+            <div class="rounded-3 overflow-hidden border">
+              <iframe
+                title="Map of {{ attraction.name }}"
+                src="https://maps.google.com/maps?q={{ attraction.latitude }},{{ attraction.longitude }}&z=14&output=embed"
+                style="width:100%;height:320px;border:0;" loading="lazy"></iframe>
+            </div>
+          </div>
+        {% endif %}
+
+        <!-- Reviews Section -->
+        <div class="form-lux">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="h4 mb-0">Visitor Reviews ({{ reviews|length }})</h3>
+            <span class="badge bg-warning-subtle text-dark px-3 py-2 rounded-pill">★ {{ '%.1f'|format(attraction.rating_avg) }} Average</span>
+          </div>
+
+          {% if current_user.is_authenticated %}
+            <form method="POST" class="p-3 rounded-3 mb-4" style="background:var(--cream);border:1px solid var(--border);">
+              {{ form.hidden_tag() }}
+              <div class="row g-2 mb-2">
+                <div class="col-md-4">{{ form.rating(class="form-select") }}</div>
+                <div class="col-md-8">{{ form.title(class="form-control", placeholder="Short headline for your visit") }}</div>
+              </div>
+              <div class="mb-2">{{ form.comment(class="form-control", rows="3", placeholder="Share tips, best timing, and what you loved...") }}</div>
+              <button type="submit" class="btn-navy btn-sm px-4">Post Review</button>
+            </form>
+          {% else %}
+            <div class="p-3 rounded-3 mb-4 small" style="background:var(--cream);">
+              <a href="{{ url_for('auth.login', next=request.url) }}" class="fw-bold text-decoration-underline">Sign in</a> to leave a review and rating for {{ attraction.name }}.
+            </div>
+          {% endif %}
+
+          {% for rev in reviews %}
+            <div class="py-3 border-bottom">
+              <div class="d-flex justify-content-between">
+                <strong>{{ rev.user.full_name if rev.user else 'Traveller' }}</strong>
+                <span style="color:var(--gold-dark);">{{ '★' * rev.rating }}</span>
+              </div>
+              {% if rev.title %}<div class="fw-semibold small mt-1">{{ rev.title }}</div>{% endif %}
+              <p class="small text-muted mb-1">{{ rev.comment }}</p>
+              <span style="font-size:0.74rem;" class="text-muted">{{ rev.created_at.strftime('%b %d, %Y') }}</span>
+            </div>
+          {% else %}
+            <p class="text-muted small mb-0">No reviews yet. Be the first to share your experience!</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Sidebar Info Card -->
+      <div class="col-lg-4">
+        <div class="form-lux mb-4">
+          <h3 class="h5 mb-3">Essential Visitor Details</h3>
+          <ul class="list-unstyled small mb-0">
+            <li class="py-2 border-bottom d-flex justify-content-between gap-2">
+              <span class="text-muted">Rating</span><strong>★ {{ '%.1f'|format(attraction.rating_avg) }}</strong>
+            </li>
+            <li class="py-2 border-bottom d-flex justify-content-between gap-2">
+              <span class="text-muted">Opening Hours</span><strong class="text-end">{{ attraction.opening_hours }}</strong>
+            </li>
+            <li class="py-2 border-bottom d-flex justify-content-between gap-2">
+              <span class="text-muted">Entry Fee</span><strong class="text-end">{{ attraction.entry_fee }}</strong>
+            </li>
+            <li class="py-2 border-bottom d-flex justify-content-between gap-2">
+              <span class="text-muted">Ideal Duration</span><strong>{{ attraction.recommended_duration_hrs }} hrs</strong>
+            </li>
+            <li class="py-2 border-bottom d-flex justify-content-between gap-2">
+              <span class="text-muted">Best Season</span><strong>{{ attraction.best_season }}</strong>
+            </li>
+            <li class="pt-2">
+              <span class="text-muted d-block mb-1">Address</span>
+              <strong>{{ attraction.address }}</strong>
+            </li>
+          </ul>
+          <a href="{{ url_for('itinerary.planner') }}" class="btn-gold w-100 mt-4">Add to Trip Itinerary</a>
+        </div>
+
+        <!-- QR Code Tourism Helper -->
+        <div class="form-lux text-center mb-4">
+          <h4 class="h6 mb-2">QR Monument Pass</h4>
+          <p class="small text-muted mb-3">Scan at the site to bookmark history & visitor details on mobile.</p>
+          <img
+            src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data={{ request.url|urlencode }}"
+            alt="QR code for {{ attraction.name }}"
+            class="mx-auto rounded-3 border p-2 bg-white" width="150" height="150" loading="lazy">
+        </div>
+
+        {% if nearby %}
+          <div class="form-lux">
+            <h4 class="h6 mb-3">Nearby Attractions</h4>
+            {% for n in nearby %}
+              <a href="{{ url_for('attractions.attraction_detail', slug=n.slug) }}" class="d-flex align-items-center gap-3 py-2 border-bottom text-decoration-none">
+                <img src="{{ n.image_url }}" alt="{{ n.name }}" class="rounded-3 object-fit-cover" style="width:58px;height:46px;">
+                <div>
+                  <div class="fw-semibold small text-dark">{{ n.name }}</div>
+                  <div style="font-size:0.75rem;" class="text-muted">{{ n.category }} · ★ {{ '%.1f'|format(n.rating_avg) }}</div>
+                </div>
+              </a>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,104 @@
+/* Admin Dashboard Luxury Theme */
+:root {
+  --admin-sidebar: #0D1726;
+  --admin-accent: #D6AD60;
+  --admin-bg: #F4F1EA;
+}
+
+body.admin-body {
+  background: var(--admin-bg);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  color: #1f2937;
+  margin: 0;
+}
+
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.admin-sidebar {
+  width: 260px;
+  background: var(--admin-sidebar);
+  color: rgba(255, 255, 255, 0.85);
+  padding: 1.5rem 1rem;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid rgba(214, 173, 96, 0.2);
+}
+
+.admin-brand {
+  font-family: 'Playfair Display', Georgia, serif;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+  padding: 0 0.75rem 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 1rem;
+  text-decoration: none;
+}
+
+.admin-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.68rem 0.9rem;
+  border-radius: 10px;
+  color: rgba(255, 255, 255, 0.78);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+  transition: all 0.2s ease;
+}
+
+.admin-nav a:hover,
+.admin-nav a.active {
+  background: rgba(214, 173, 96, 0.16);
+  color: #E6C88A;
+}
+
+.admin-main {
+  flex: 1;
+  min-width: 0;
+  padding: 1.75rem 2.2rem 3rem;
+}
+
+.admin-kpi {
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid rgba(16, 27, 45, 0.08);
+  padding: 1.25rem 1.35rem;
+  box-shadow: 0 6px 18px rgba(16, 27, 45, 0.04);
+}
+
+.admin-kpi .num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #101B2D;
+  line-height: 1.1;
+}
+
+.admin-kpi .lbl {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #6b7280;
+  margin-top: 0.3rem;
+}
+
+.admin-card {
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid rgba(16, 27, 45, 0.08);
+  padding: 1.5rem;
+  box-shadow: 0 6px 18px rgba(16, 27, 45, 0.04);
+}
+
+@media (max-width: 900px) {
+  .admin-layout { flex-direction: column; }
+  .admin-sidebar { width: 100%; }
+  .admin-main { padding: 1.25rem; }
+}

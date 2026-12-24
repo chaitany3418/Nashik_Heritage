@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Photo & Video Gallery — Nashik Heritage Explorer{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container-lux">
+    <span class="section-eyebrow" style="color:var(--gold-light);">Visual Archive</span>
+    <h1>Photo & Video Gallery</h1>
+    <p>Cinematic scenes across Trimbakeshwar, Pandavleni Caves, Anjaneri ridges, Ramkund evening aarti, and Gangapur valley.</p>
+  </div>
+</section>
+
+<section class="section-pad-sm">
+  <div class="container-lux">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div class="filter-pills">
+        <a href="{{ url_for('heritage.gallery') }}" class="filter-pill {% if not selected_category and not selected_type %}active{% endif %}">All</a>
+        {% for cat in categories %}
+          <a href="{{ url_for('heritage.gallery', category=cat) }}" class="filter-pill {% if cat == selected_category %}active{% endif %}">{{ cat }}</a>
+        {% endfor %}
+      </div>
+      <div class="filter-pills">
+        <a href="{{ url_for('heritage.gallery', type='image') }}" class="filter-pill {% if selected_type == 'image' %}active{% endif %}">Photos</a>
+        <a href="{{ url_for('heritage.gallery', type='video') }}" class="filter-pill {% if selected_type == 'video' %}active{% endif %}">Videos</a>
+      </div>
+    </div>
+
+    <div class="masonry-grid">
+      {% for item in items %}
+        <div class="masonry-item gallery-trigger"
+             data-type="{{ item.media_type }}"
+             data-url="{{ item.media_url }}"
+             data-title="{{ item.title }}"
+             data-caption="{{ item.caption }}"
+             data-location="{{ item.location }}"
+             data-aos="fade-up">
+          <img src="{{ item.thumbnail_url or item.media_url }}" alt="{{ item.title }}" loading="lazy">
+          {% if item.media_type == 'video' %}
+            <span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:rgba(214,173,96,0.92);color:#101B2D;display:grid;place-items:center;">
+              <i data-lucide="play" style="width:22px;height:22px;"></i>
+            </span>
+          {% endif %}
+          <div class="masonry-overlay">
+            <span class="badge rounded-pill mb-1" style="background:rgba(214,173,96,0.28);color:#E6C88A;font-size:0.68rem;">{{ item.category }}</span>
+            <h3 class="h6 text-white mb-0">{{ item.title }}</h3>
+            <div style="font-size:0.74rem;color:rgba(255,255,255,0.75);">{{ item.location }}</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Full-Screen Lightbox Modal -->
+<div id="galleryLightbox" class="lightbox-modal">
+  <button id="lightboxClose" type="button" class="btn btn-sm text-white" style="position:absolute;top:1.25rem;right:1.5rem;font-size:1.5rem;">✕</button>
+  <button id="lightboxPrev" type="button" class="lightbox-ctrl lightbox-prev" aria-label="Previous">‹</button>
+  <div class="lightbox-stage">
+    <img id="lightboxImg" src="" alt="">
+    <div id="lightboxVideoWrap" style="display:none;max-width:900px;margin:0 auto;"></div>
+    <h4 id="lightboxTitle" class="text-white mt-3 mb-1"></h4>
+    <p id="lightboxCaption" class="small mb-0" style="color:rgba(255,255,255,0.72);"></p>
+  </div>
+  <button id="lightboxNext" type="button" class="lightbox-ctrl lightbox-next" aria-label="Next">›</button>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/gallery.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Local Attractions — Nashik Heritage Explorer{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container-lux">
+    <span class="section-eyebrow" style="color:var(--gold-light);">Discover Nashik</span>
+    <h1>Local Attractions & Sacred Sites</h1>
+    <p>Filter temples, rock-cut Buddhist caves, Sahyadri forts, lakes, waterfalls, museums, and vineyard estates.</p>
+  </div>
+</section>
+
+<section class="section-pad-sm">
+  <div class="container-lux">
+    <!-- Filter & Search Bar -->
+    <form method="GET" action="{{ url_for('attractions.list_attractions') }}" class="form-lux mb-4 p-3">
+      <div class="row g-2 align-items-center">
+        <div class="col-md-4">
+          <input type="text" name="q" value="{{ search }}" class="form-control" placeholder="Search by name, area or keyword...">
+        </div>
+        <div class="col-md-3">
+          <select name="category" class="form-select">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+              <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <select name="destination" class="form-select">
+            <option value="">All Corridors</option>
+            {% for d in destinations %}
+              <option value="{{ d.id }}" {% if d.id == selected_destination %}selected{% endif %}>{{ d.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+          <button type="submit" class="btn-navy w-100">Filter</button>
+          <a href="{{ url_for('attractions.list_attractions') }}" class="btn-outline-navy px-2" title="Reset">↺</a>
+        </div>
+      </div>
+    </form>
+
+    <!-- Category Pills -->
+    <div class="filter-pills mb-4">
+      <a href="{{ url_for('attractions.list_attractions', q=search) }}" class="filter-pill {% if not selected_category %}active{% endif %}">All</a>
+      {% for cat in categories %}
+        <a href="{{ url_for('attractions.list_attractions', category=cat, q=search) }}" class="filter-pill {% if cat == selected_category %}active{% endif %}">{{ cat }}</a>
+      {% endfor %}
+    </div>
+
+    <!-- Skeleton placeholder -->
+    <div class="grid-3 mb-4" data-skeleton-target="attractionsResults">
+      {% for _ in range(3) %}
+        <div class="skeleton-card">
+          <div class="skeleton skeleton-media"></div>
+          <div class="skeleton skeleton-title"></div>
+          <div class="skeleton skeleton-line w-85"></div>
+          <div class="skeleton skeleton-line w-60"></div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div id="attractionsResults" style="display:none;">
+      {% if attractions %}
+        <div class="grid-3">
+          {% for item in attractions %}
+            <article class="lux-card" data-aos="fade-up">
+              <div class="lux-card-media">
+                <img src="{{ item.image_url }}" alt="{{ item.name }}" loading="lazy">
+                <span class="card-chip">{{ item.category }}</span>
+                <span class="card-rating">★ {{ '%.1f'|format(item.rating_avg) }}</span>
+              </div>
+              <div class="lux-card-body">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                  <h3 class="h5">{{ item.name }}</h3>
+                  <button type="button" class="btn btn-sm btn-light rounded-circle btn-fav-toggle {% if item.id in fav_ids %}active{% endif %}" data-attraction-id="{{ item.id }}" title="Save to favourites">
+                    <i data-lucide="heart" style="width:15px;height:15px;{% if item.id in fav_ids %}fill:#D6AD60;color:#D6AD60;{% endif %}"></i>
+                  </button>
+                </div>
+                <p class="small">{{ item.short_description }}</p>
+                <div class="small text-muted mb-2"><i data-lucide="map-pin" style="width:13px;height:13px;"></i> {{ item.address }}</div>
+                <div class="card-meta">
+                  <span>{{ item.entry_fee.split('(')[0] }} · {{ item.best_season }}</span>
+                  <a href="{{ url_for('attractions.attraction_detail', slug=item.slug) }}" class="fw-bold" style="color:var(--navy);">Details →</a>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+
+        {% if pagination.pages > 1 %}
+          <nav class="mt-5 d-flex justify-content-center gap-2">
+            {% for p in pagination.iter_pages() %}
+              {% if p %}
+                <a href="{{ url_for('attractions.list_attractions', page=p, q=search, category=selected_category, destination=selected_destination) }}"
+                   class="filter-pill {% if p == pagination.page %}active{% endif %}">{{ p }}</a>
+              {% endif %}
+            {% endfor %}
+          </nav>
+        {% endif %}
+      {% else %}
+        <div class="form-lux text-center py-5">
+          <h3>No attractions matched your search</h3>
+          <p class="text-muted">Try clearing your filters or searching for Trimbakeshwar, Pandavleni, or Anjaneri.</p>
+          <a href="{{ url_for('attractions.list_attractions') }}" class="btn-gold">Show All Attractions</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

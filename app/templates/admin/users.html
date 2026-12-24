@@ -1,0 +1,33 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Users — Admin{% endblock %}
+
+{% block content %}
+<h1 class="h3 fw-bold mb-4" style="font-family:'Playfair Display',serif;">Registered Users</h1>
+<div class="admin-card">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead class="table-light"><tr><th>Name</th><th>Email</th><th>Username</th><th>Role</th><th class="text-end">Action</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+          <tr>
+            <td class="fw-semibold">{{ u.full_name }}</td>
+            <td class="small">{{ u.email }}</td>
+            <td class="small text-muted">{{ u.username }}</td>
+            <td><span class="badge {% if u.role == 'admin' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ u.role }}</span></td>
+            <td class="text-end">
+              {% if u.id != current_user.id %}
+                <form method="POST" action="{{ url_for('admin.user_toggle_role', user_id=u.id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-sm btn-outline-dark">Toggle Role</button>
+                </form>
+              {% else %}
+                <span class="small text-muted">Current Admin</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

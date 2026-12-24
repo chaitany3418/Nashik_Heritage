@@ -1,0 +1,57 @@
+<footer class="site-footer no-print">
+  <div class="container-lux">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <a href="{{ url_for('main.index') }}" class="brand-mark mb-3 d-inline-flex">
+          <span class="brand-crest"><i data-lucide="landmark" style="width:19px;height:19px;"></i></span>
+          <span>
+            Nashik Heritage
+            <span class="brand-sub">Sahyadri & Godavari</span>
+          </span>
+        </a>
+        <p class="small mt-2" style="max-width:340px;">
+          A curated digital gateway to Nashik's sacred riverfronts, ancient rock-cut caves, Sahyadri forts, living craft traditions, and interactive 3D monuments.
+        </p>
+        <div id="nashikWeatherBadge" class="small mt-3 d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill" style="background:rgba(255,255,255,0.08);border:1px solid rgba(214,173,96,0.28);">
+          <i data-lucide="sun" style="width:14px;height:14px;color:#E6C88A;"></i> Loading Nashik weather...
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-2">
+        <h5>Explore</h5>
+        <ul>
+          <li><a href="{{ url_for('attractions.list_attractions') }}">All Attractions</a></li>
+          <li><a href="{{ url_for('heritage.heritage_page') }}">Cultural History</a></li>
+          <li><a href="{{ url_for('heritage.explorer_3d') }}">3D Monuments</a></li>
+          <li><a href="{{ url_for('heritage.gallery') }}">Photo & Video Gallery</a></li>
+        </ul>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <h5>Plan & Help</h5>
+        <ul>
+          <li><a href="{{ url_for('heritage.travel_guides') }}">Travel Guides</a></li>
+          <li><a href="{{ url_for('itinerary.planner') }}">Itinerary Planner</a></li>
+          <li><a href="{{ url_for('main.visitor_info') }}">Visitor Information</a></li>
+          <li><a href="{{ url_for('main.visitor_info') }}#enquiry">Contact & Support</a></li>
+        </ul>
+      </div>
+
+      <div class="col-lg-3">
+        <h5>Heritage Dispatch</h5>
+        <p class="small">Receive seasonal trail alerts, festival dates, and curated heritage stories.</p>
+        <form id="newsletterForm" action="{{ url_for('main.subscribe_newsletter') }}" method="POST" class="d-flex gap-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="email" name="email" required placeholder="Your email" class="form-control form-control-sm" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.2);color:#fff;">
+          <button type="submit" class="btn-gold btn-sm px-3">Join</button>
+        </form>
+        <div id="newsletterStatus" class="small mt-2"></div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 Nashik Heritage Explorer. Crafted with Python Flask, Three.js & GSAP.</span>
+      <span>Emergency Helpline: <strong class="text-white">112</strong> · MTDC Nashik: <strong class="text-white">+91 253 257 0059</strong></span>
+    </div>
+  </div>
+</footer>

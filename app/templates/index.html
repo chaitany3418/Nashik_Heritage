@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+{% block title %}Nashik Heritage Explorer — Discover the Beauty of Our Heritage{% endblock %}
+
+{% block content %}
+<!-- 1. FULL-SCREEN CINEMATIC HERO -->
+<section class="hero-lux">
+  <div class="hero-bg" style="background-image:url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1920&q=85');"></div>
+  <div class="hero-overlay"></div>
+
+  <div class="container-lux">
+    <div class="hero-content">
+      <span class="hero-badge gsap-hero">
+        <i data-lucide="compass" style="width:14px;height:14px;"></i> Nashik · Maharashtra Heritage Portal
+      </span>
+      <h1 class="hero-title gsap-hero">
+        {% if current_lang == 'en' %}
+          Discover the Beauty of <em>Our Heritage</em>
+        {% else %}
+          {{ t.hero_title }}
+        {% endif %}
+      </h1>
+      <p class="hero-sub gsap-hero">{{ t.hero_sub }}</p>
+
+      <!-- Search Destinations -->
+      <form action="{{ url_for('attractions.list_attractions') }}" method="GET" class="hero-search gsap-hero">
+        <input type="text" name="q" placeholder="Search temples, forts, caves, waterfalls...">
+        <select name="category" aria-label="Filter by category">
+          <option value="">All Categories</option>
+          <option value="Temples">Temples</option>
+          <option value="Historical Monuments">Historical Monuments</option>
+          <option value="Forts & Palaces">Forts & Palaces</option>
+          <option value="Waterfalls">Waterfalls</option>
+          <option value="Lakes">Lakes</option>
+          <option value="Museums">Museums</option>
+          <option value="Cultural Destinations">Cultural Destinations</option>
+        </select>
+        <button type="submit" class="btn-gold">
+          <i data-lucide="search" style="width:16px;height:16px;"></i> Search
+        </button>
+      </form>
+
+      <div class="hero-cta-row gsap-hero">
+        <a href="{{ url_for('attractions.list_attractions') }}" class="btn-gold">
+          {{ t.explore_btn }} <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
+        </a>
+        <a href="{{ url_for('heritage.explorer_3d') }}" class="btn-outline-lux">
+          <i data-lucide="box" style="width:16px;height:16px;"></i> Explore in 3D
+        </a>
+        <a href="{{ url_for('itinerary.planner') }}" class="btn-outline-lux">
+          <i data-lucide="calendar-range" style="width:16px;height:16px;"></i> {{ t.plan_btn }}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating 3D Highlight Card -->
+  <div class="hero-floating-card">
+    <div class="d-flex align-items-center justify-content-between mb-2">
+      <span class="badge rounded-pill" style="background:rgba(214,173,96,0.22);color:#E6C88A;">Interactive 3D</span>
+      <i data-lucide="orbit" style="width:18px;height:18px;color:#D6AD60;"></i>
+    </div>
+    <h4 class="h6 text-white mb-1">Trimbakeshwar Temple</h4>
+    <p class="small mb-2" style="color:rgba(255,255,255,0.72);">Rotate & inspect 18th-century basalt architecture directly in your browser.</p>
+    <a href="{{ url_for('heritage.explorer_3d', model='trimbakeshwar') }}" class="small fw-bold" style="color:#E6C88A;">Launch 3D Viewer →</a>
+  </div>
+</section>
+
+<!-- 2. DESTINATION STATISTICS -->
+<section class="container-lux" style="margin-top:-3.5rem;position:relative;z-index:10;">
+  <div class="stats-strip" data-aos="fade-up">
+    <div class="stat-item">
+      <div class="stat-num" data-counter="{{ stats.attractions }}" data-suffix="+">{{ stats.attractions }}+</div>
+      <div class="stat-label">Curated Attractions</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" data-counter="{{ stats.destinations }}">{{ stats.destinations }}</div>
+      <div class="stat-label">Heritage Corridors</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" data-counter="{{ stats.heritage_records }}" data-suffix="+">{{ stats.heritage_records }}+</div>
+      <div class="stat-label">Chronicles & Festivals</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" data-counter="3">3</div>
+      <div class="stat-label">Interactive 3D Models</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. FEATURED LOCAL ATTRACTIONS (with Skeleton Shimmer transition) -->
+<section class="section-pad">
+  <div class="container-lux">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-5" data-aos="fade-up">
+      <div>
+        <span class="section-eyebrow">Curated Highlights</span>
+        <h2 class="section-title">Featured Local Attractions</h2>
+        <p class="section-lead mb-0">From ancient rock-cut Buddhist sanctuaries to sacred Jyotirlingas and misty Western Ghats waterfalls.</p>
+      </div>
+      <a href="{{ url_for('attractions.list_attractions') }}" class="btn-outline-navy">View All Attractions →</a>
+    </div>
+
+    <!-- Skeleton placeholder -->
+    <div class="grid-3" data-skeleton-target="featuredAttractionsGrid">
+      {% for _ in range(3) %}
+        <div class="skeleton-card">
+          <div class="skeleton skeleton-media"></div>
+          <div class="skeleton skeleton-title"></div>
+          <div class="skeleton skeleton-line w-85"></div>
+          <div class="skeleton skeleton-line w-60"></div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="grid-3" id="featuredAttractionsGrid" style="display:none;">
+      {% for item in featured_attractions %}
+        <article class="lux-card" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 70 }}">
+          <div class="lux-card-media">
+            <img src="{{ item.image_url }}" alt="{{ item.name }}" loading="lazy">
+            <span class="card-chip">{{ item.category }}</span>
+            <span class="card-rating">★ {{ '%.1f'|format(item.rating_avg) }}</span>
+          </div>
+          <div class="lux-card-body">
+            <h3>{{ item.name }}</h3>
+            <p>{{ item.short_description }}</p>
+            <div class="card-meta">
+              <span><i data-lucide="clock" style="width:14px;height:14px;"></i> {{ item.recommended_duration_hrs }} hrs · {{ item.entry_fee.split('(')[0] }}</span>
+              <a href="{{ url_for('attractions.attraction_detail', slug=item.slug) }}" class="fw-bold" style="color:var(--navy);">Explore →</a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 4. POPULAR HERITAGE DESTINATIONS & CORRIDORS -->
+<section class="section-pad bg-cream-alt">
+  <div class="container-lux">
+    <div class="text-center mx-auto mb-5" style="max-width:680px;" data-aos="fade-up">
+      <span class="section-eyebrow justify-content-center">Regions of Nashik</span>
+      <h2 class="section-title">Popular Heritage Corridors</h2>
+      <p class="section-lead mx-auto">Four distinctive landscapes connecting centuries of architecture, pilgrimage, and natural splendour.</p>
+    </div>
+
+    <div class="grid-4">
+      {% for dest in destinations %}
+        <a href="{{ url_for('attractions.list_attractions', destination=dest.id) }}" class="lux-card text-decoration-none" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 70 }}">
+          <div class="lux-card-media" style="aspect-ratio:4/5;">
+            <img src="{{ dest.image_url }}" alt="{{ dest.name }}" loading="lazy">
+            <div style="position:absolute;inset:0;background:linear-gradient(transparent 35%, rgba(11,19,32,0.92));display:flex;flex-direction:column;justify-content:flex-end;padding:1.25rem;color:#fff;">
+              <span class="small" style="color:var(--gold-light);font-weight:700;">{{ dest.best_season }}</span>
+              <h3 class="h5 text-white mt-1 mb-1">{{ dest.name }}</h3>
+              <p class="small mb-0" style="color:rgba(255,255,255,0.76);">{{ dest.tagline }}</p>
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 5. INTERACTIVE 3D HERITAGE SPOTLIGHT -->
+<section class="section-pad bg-navy">
+  <div class="container-lux">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6" data-aos="fade-right">
+        <span class="section-eyebrow">Digital Preservation · Three.js</span>
+        <h2 class="section-title">Step Inside Nashik's Monuments in Real 3D</h2>
+        <p class="section-lead mb-4">
+          Inspect the basalt shikhara of Trimbakeshwar Temple, orbit the ancient horseshoe chaitya arch of Pandavleni Caves, and explore Anjaneri Fort's Sahyadri bastion with interactive hotspots and dynamic lighting moods.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{{ url_for('heritage.explorer_3d', model='trimbakeshwar') }}" class="btn-gold">Open 3D Explorer</a>
+          <a href="{{ url_for('heritage.heritage_page') }}" class="btn-outline-lux">Read Historical Timeline</a>
+        </div>
+      </div>
+      <div class="col-lg-6" data-aos="fade-left">
+        <div class="row g-3">
+          {% for m_key, m_name, m_sub in [
+            ('trimbakeshwar', 'Trimbakeshwar Shikhara', 'Peshwa Basalt Spire'),
+            ('pandavleni', 'Pandavleni Cave 18', 'Satavahana Chaitya'),
+            ('anjaneri', 'Anjaneri Hill Fort', 'Sahyadri Plateau')
+          ] %}
+            <div class="col-sm-4">
+              <a href="{{ url_for('heritage.explorer_3d', model=m_key) }}" class="d-block p-3 rounded-4 h-100" style="background:rgba(255,255,255,0.06);border:1px solid rgba(214,173,96,0.28);color:#fff;">
+                <i data-lucide="box" style="width:24px;height:24px;color:#E6C88A;" class="mb-2"></i>
+                <div class="fw-bold small">{{ m_name }}</div>
+                <div style="font-size:0.75rem;color:rgba(255,255,255,0.65);">{{ m_sub }}</div>
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. CULTURAL EXPERIENCES -->
+<section class="section-pad">
+  <div class="container-lux">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-5" data-aos="fade-up">
+      <div>
+        <span class="section-eyebrow">Living Heritage</span>
+        <h2 class="section-title">Cultural Experiences & Stories</h2>
+        <p class="section-lead mb-0">Evening river rituals, heirloom Paithani weaving, wood-fired Misal Pav, and legends of Old Nashik.</p>
+      </div>
+      <a href="{{ url_for('heritage.heritage_page') }}" class="btn-outline-navy">Explore Full Heritage →</a>
+    </div>
+
+    <div class="grid-4">
+      {% for exp in cultural_experiences %}
+        <article class="lux-card" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 60 }}">
+          <div class="lux-card-media">
+            <img src="{{ exp.image_url }}" alt="{{ exp.title }}" loading="lazy">
+            <span class="card-chip">{{ exp.era or exp.section_type }}</span>
+          </div>
+          <div class="lux-card-body">
+            <h3 class="h5">{{ exp.title }}</h3>
+            <p class="small">{{ exp.summary }}</p>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 7. FEATURED TRAVEL GUIDES -->
+<section class="section-pad bg-cream-alt">
+  <div class="container-lux">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-5" data-aos="fade-up">
+      <div>
+        <span class="section-eyebrow">Plan Smarter</span>
+        <h2 class="section-title">Featured Travel Guides</h2>
+        <p class="section-lead mb-0">Practical advice on transport, boutique stays, cuisine, and safe Sahyadri trekking.</p>
+      </div>
+      <a href="{{ url_for('heritage.travel_guides') }}" class="btn-outline-navy">Browse All Guides →</a>
+    </div>
+
+    <div class="grid-3">
+      {% for g in featured_guides %}
+        <article class="lux-card" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 70 }}">
+          <div class="lux-card-media">
+            <img src="{{ g.image_url }}" alt="{{ g.title }}" loading="lazy">
+            <span class="card-chip">{{ g.category }}</span>
+          </div>
+          <div class="lux-card-body">
+            <h3>{{ g.title }}</h3>
+            <p>{{ g.summary }}</p>
+            <div class="card-meta">
+              <span>{{ g.estimated_budget }}</span>
+              <a href="{{ url_for('heritage.travel_guides', category=g.category) }}" class="fw-bold" style="color:var(--navy);">Read Guide →</a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 8. TESTIMONIALS -->
+<section class="section-pad">
+  <div class="container-lux">
+    <div class="text-center mx-auto mb-5" style="max-width:600px;" data-aos="fade-up">
+      <span class="section-eyebrow justify-content-center">Traveller Reflections</span>
+      <h2 class="section-title">Stories From Our Visitors</h2>
+    </div>
+    <div class="grid-2">
+      {% for rev in testimonials %}
+        <div class="lux-card p-4" style="height:auto;" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 60 }}">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <strong style="color:var(--navy);">{{ rev.attraction.name if rev.attraction else 'Nashik Heritage' }}</strong>
+            <span style="color:var(--gold-dark);font-weight:700;">{{ '★' * rev.rating }}</span>
+          </div>
+          {% if rev.title %}<h4 class="h6 mb-1">{{ rev.title }}</h4>{% endif %}
+          <p class="text-muted small mb-3">"{{ rev.comment }}"</p>
+          <div class="small fw-semibold" style="color:var(--forest);">— {{ rev.user.full_name if rev.user else 'Traveller' }} · <span class="text-muted fw-normal">{{ rev.created_at.strftime('%b %Y') }}</span></div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 9. CTA BANNER -->
+<section class="section-pad-sm">
+  <div class="container-lux">
+    <div class="rounded-4 p-5 text-center text-white" style="background:linear-gradient(135deg,#101B2D,#315C48);box-shadow:var(--shadow-lg);" data-aos="zoom-in">
+      <span class="section-eyebrow justify-content-center" style="color:var(--gold-light);">Tailor Your Journey</span>
+      <h2 class="text-white mb-3">Ready to Build Your Nashik Itinerary?</h2>
+      <p class="mx-auto mb-4" style="max-width:560px;color:rgba(255,255,255,0.82);">Organise temples, forts, and wine country day-by-day, estimate expenses and travel distances, and export a printable PDF.</p>
+      <a href="{{ url_for('itinerary.planner') }}" class="btn-gold">Start Planning Free →</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

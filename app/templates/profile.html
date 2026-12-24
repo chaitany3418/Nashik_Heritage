@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}My Profile — Nashik Heritage Explorer{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container-lux">
+    <span class="section-eyebrow" style="color:var(--gold-light);">Traveller Profile</span>
+    <h1>Welcome, {{ current_user.full_name }}</h1>
+    <p>{{ current_user.email }} · Role: {{ current_user.role|title }}</p>
+  </div>
+</section>
+
+<section class="section-pad-sm">
+  <div class="container-lux">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="form-lux">
+          <h3 class="h5 mb-3">Edit Profile</h3>
+          <form method="POST">
+            {{ form.hidden_tag() }}
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Full Name</label>
+              {{ form.full_name(class="form-control") }}
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Phone</label>
+              {{ form.phone(class="form-control") }}
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Language</label>
+              {{ form.preferred_language(class="form-select") }}
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Bio</label>
+              {{ form.bio(class="form-control", rows="3") }}
+            </div>
+            <button type="submit" class="btn-navy w-100">Save Profile</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-lg-8">
+        <div class="form-lux mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="h5 mb-0">Saved Itineraries ({{ itineraries|length }})</h3>
+            <a href="{{ url_for('itinerary.planner') }}" class="btn-gold btn-sm">+ New Plan</a>
+          </div>
+          {% for itin in itineraries %}
+            <div class="p-3 rounded-3 mb-2 border d-flex justify-content-between align-items-center" style="background:var(--cream);">
+              <div>
+                <strong>{{ itin.title }}</strong>
+                <div class="small text-muted">{{ itin.start_date }} → {{ itin.end_date }} · Est. ₹{{ itin.estimated_budget|int }} · {{ itin.estimated_distance_km }} km</div>
+              </div>
+              <a href="{{ url_for('itinerary.planner') }}" class="btn-outline-navy btn-sm">Open</a>
+            </div>
+          {% else %}
+            <p class="small text-muted mb-0">No saved itineraries yet.</p>
+          {% endfor %}
+        </div>
+
+        <div class="form-lux">
+          <h3 class="h5 mb-3">Favourite Attractions ({{ favourites|length }})</h3>
+          <div class="grid-2">
+            {% for fav in favourites %}
+              <a href="{{ url_for('attractions.attraction_detail', slug=fav.attraction.slug) }}" class="d-flex align-items-center gap-3 p-2 rounded-3 border text-decoration-none">
+                <img src="{{ fav.attraction.image_url }}" alt="{{ fav.attraction.name }}" class="rounded-2 object-fit-cover" style="width:64px;height:52px;">
+                <div>
+                  <div class="fw-semibold small text-dark">{{ fav.attraction.name }}</div>
+                  <div style="font-size:0.75rem;" class="text-muted">{{ fav.attraction.category }} · ★ {{ '%.1f'|format(fav.attraction.rating_avg) }}</div>
+                </div>
+              </a>
+            {% else %}
+              <p class="small text-muted mb-0">You haven't saved any attractions yet.</p>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Cultural History & Heritage — Nashik Heritage Explorer{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container-lux">
+    <span class="section-eyebrow" style="color:var(--gold-light);">Living Chronicle</span>
+    <h1>Cultural History & Heritage of Nashik</h1>
+    <p>Walk through two millennia of dynasties, basalt architecture, sacred rituals, traditional crafts, cuisine, and festivals.</p>
+  </div>
+</section>
+
+<section class="section-pad-sm">
+  <div class="container-lux">
+    <!-- Filter Tabs -->
+    <div class="filter-pills mb-5">
+      <button class="filter-pill active" data-heritage-tab="all" type="button">All Heritage</button>
+      <button class="filter-pill" data-heritage-tab="timeline" type="button">Timeline</button>
+      <button class="filter-pill" data-heritage-tab="festivals" type="button">Festivals</button>
+      <button class="filter-pill" data-heritage-tab="traditions" type="button">Traditions & Stories</button>
+      <button class="filter-pill" data-heritage-tab="arts" type="button">Art & Cuisine</button>
+      <button class="filter-pill" data-heritage-tab="people" type="button">Personalities & Architecture</button>
+    </div>
+
+    <!-- Interactive Historical Timeline -->
+    <div data-heritage-panel="timeline" class="mb-5">
+      <span class="section-eyebrow">Chronology</span>
+      <h2 class="section-title mb-4">Interactive Historical Timeline</h2>
+      <div class="timeline">
+        {% for item in timeline %}
+          <div class="timeline-item" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 60 }}">
+            <div class="row g-3 align-items-center">
+              <div class="col-md-8">
+                <span class="timeline-year">{{ item.year_label }} · {{ item.era }}</span>
+                <h3 class="h4 mb-2">{{ item.title }}</h3>
+                <p class="fw-semibold small mb-2" style="color:var(--forest);">{{ item.summary }}</p>
+                <p class="text-muted small mb-0">{{ item.content }}</p>
+              </div>
+              {% if item.image_url %}
+                <div class="col-md-4">
+                  <img src="{{ item.image_url }}" alt="{{ item.title }}" class="rounded-3 w-100 object-fit-cover" style="height:160px;" loading="lazy">
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Festivals & Celebrations -->
+    <div data-heritage-panel="festivals" class="mb-5">
+      <span class="section-eyebrow">Seasonal Celebrations</span>
+      <h2 class="section-title mb-4">Festivals & Cultural Events</h2>
+      <div class="grid-2">
+        {% for ev in events %}
+          <article class="lux-card" data-aos="fade-up">
+            <div class="lux-card-media" style="aspect-ratio:16/8;">
+              <img src="{{ ev.image_url }}" alt="{{ ev.name }}" loading="lazy">
+              <span class="card-chip">{{ ev.month_season }}</span>
+            </div>
+            <div class="lux-card-body">
+              <h3 class="h4">{{ ev.name }}</h3>
+              <p>{{ ev.description }}</p>
+              <div class="small fw-semibold" style="color:var(--forest);">Highlights: {{ ev.highlights }}</div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Traditions & Folklore Stories -->
+    <div data-heritage-panel="traditions" class="mb-5">
+      <span class="section-eyebrow">Living Rituals</span>
+      <h2 class="section-title mb-4">Cultural Traditions & Local Stories</h2>
+      <div class="grid-2">
+        {% for item in traditions + stories %}
+          <article class="lux-card" data-aos="fade-up">
+            <div class="lux-card-media">
+              <img src="{{ item.image_url }}" alt="{{ item.title }}" loading="lazy">
+              <span class="card-chip">{{ item.era }}</span>
+            </div>
+            <div class="lux-card-body">
+              <h3>{{ item.title }}</h3>
+              <p class="fw-semibold small text-dark">{{ item.summary }}</p>
+              <p class="small mb-0">{{ item.content }}</p>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Art, Handicrafts & Traditional Cuisine -->
+    <div data-heritage-panel="arts" class="mb-5">
+      <span class="section-eyebrow">Craft & Flavour</span>
+      <h2 class="section-title mb-4">Handicrafts & Traditional Cuisine</h2>
+      <div class="grid-3">
+        {% for item in arts + food %}
+          <article class="lux-card" data-aos="fade-up">
+            <div class="lux-card-media">
+              <img src="{{ item.image_url }}" alt="{{ item.title }}" loading="lazy">
+              <span class="card-chip">{{ item.era }}</span>
+            </div>
+            <div class="lux-card-body">
+              <h3 class="h5">{{ item.title }}</h3>
+              <p class="small">{{ item.content }}</p>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Historical Personalities & Architecture -->
+    <div data-heritage-panel="people">
+      <span class="section-eyebrow">Icons & Stonecraft</span>
+      <h2 class="section-title mb-4">Historical Personalities & Architecture</h2>
+      <div class="grid-2">
+        {% for item in personalities + architecture %}
+          <article class="lux-card" data-aos="fade-up">
+            <div class="lux-card-media">
+              <img src="{{ item.image_url }}" alt="{{ item.title }}" loading="lazy">
+              <span class="card-chip">{{ item.year_label }}</span>
+            </div>
+            <div class="lux-card-body">
+              <h3 class="h4">{{ item.title }}</h3>
+              <p>{{ item.content }}</p>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/heritage.js') }}"></script>
+{% endblock %}

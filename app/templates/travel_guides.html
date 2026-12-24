@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Travel Guides — Nashik Heritage Explorer{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container-lux">
+    <span class="section-eyebrow" style="color:var(--gold-light);">Field Notes</span>
+    <h1>Comprehensive Nashik Travel Guides</h1>
+    <p>Transport links, boutique stays, iconic food trails, budgets, local Marathi phrases, and trekking safety tips.</p>
+  </div>
+</section>
+
+<section class="section-pad-sm">
+  <div class="container-lux">
+    <div class="filter-pills mb-4">
+      <a href="{{ url_for('heritage.travel_guides') }}" class="filter-pill {% if not selected_category %}active{% endif %}">All Guides</a>
+      {% for cat in categories %}
+        <a href="{{ url_for('heritage.travel_guides', category=cat) }}" class="filter-pill {% if cat == selected_category %}active{% endif %}">{{ cat }}</a>
+      {% endfor %}
+    </div>
+
+    <div class="grid-2">
+      {% for g in guides %}
+        <article class="lux-card" data-aos="fade-up">
+          <div class="lux-card-media" style="aspect-ratio:16/8;">
+            <img src="{{ g.image_url }}" alt="{{ g.title }}" loading="lazy">
+            <span class="card-chip">{{ g.category }}</span>
+          </div>
+          <div class="lux-card-body">
+            <h2 class="h4">{{ g.title }}</h2>
+            <p class="fw-semibold small text-dark">{{ g.summary }}</p>
+            <p class="small">{{ g.content }}</p>
+
+            <div class="p-3 rounded-3 small mt-2" style="background:var(--cream);border:1px solid var(--border);">
+              {% if g.how_to_reach %}<div class="mb-2"><strong>Key Info:</strong> {{ g.how_to_reach }}</div>{% endif %}
+              {% if g.estimated_budget %}<div class="mb-1"><strong>Budget:</strong> {{ g.estimated_budget }}</div>{% endif %}
+              {% if g.best_time %}<div class="mb-1"><strong>Best Time:</strong> {{ g.best_time }}</div>{% endif %}
+              {% if g.language_tips %}<div class="mb-1"><strong>Language:</strong> {{ g.language_tips }}</div>{% endif %}
+              {% if g.safety_tips %}<div><strong>Safety Tip:</strong> {{ g.safety_tips }}</div>{% endif %}
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

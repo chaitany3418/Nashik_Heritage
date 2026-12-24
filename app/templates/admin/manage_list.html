@@ -1,0 +1,50 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ title }} — Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <h1 class="h3 fw-bold mb-0" style="font-family:'Playfair Display',serif;">{{ title }}</h1>
+  <a href="{{ add_url }}" class="btn btn-dark rounded-pill px-4">+ {{ add_label }}</a>
+</div>
+
+<div class="admin-card">
+  <form method="GET" class="row g-2 mb-3">
+    <div class="col-md-5">
+      <input type="text" name="q" value="{{ search }}" class="form-control form-control-sm" placeholder="Search records...">
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-sm btn-outline-dark">Search</button>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          {% for c in columns %}<th>{{ c }}</th>{% endfor %}
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td class="fw-semibold">{{ row.primary }}</td>
+            <td>{{ row.meta }}</td>
+            <td class="text-muted small">{{ row.sub }}</td>
+            <td><span class="badge bg-warning-subtle text-dark">{{ row.badge }}</span></td>
+            <td class="text-end">
+              <a href="{{ row.edit_url }}" class="btn btn-sm btn-outline-primary">Edit</a>
+              <form method="POST" action="{{ row.delete_url }}" class="d-inline" onsubmit="return confirm('Delete this record?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center text-muted py-4">No records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

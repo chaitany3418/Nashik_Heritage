@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Visitor Information — Nashik Heritage Explorer{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container-lux">
+    <span class="section-eyebrow" style="color:var(--gold-light);">Essential Assistance</span>
+    <h1>Visitor Information & Safety</h1>
+    <p>Verified emergency helplines, hospitals, tourist help desks, transport hubs, parking, accessibility, and local heritage rules.</p>
+  </div>
+</section>
+
+<section class="section-pad-sm">
+  <div class="container-lux">
+    <div class="filter-pills mb-4">
+      <a href="{{ url_for('main.visitor_info') }}" class="filter-pill {% if not selected_category %}active{% endif %}">All Info</a>
+      {% for cat in categories %}
+        <a href="{{ url_for('main.visitor_info', category=cat) }}" class="filter-pill {% if cat == selected_category %}active{% endif %}">{{ cat }}</a>
+      {% endfor %}
+    </div>
+
+    <div class="grid-3 mb-5">
+      {% for v in items %}
+        <div class="lux-card p-4" style="height:auto;" data-aos="fade-up">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small fw-bold text-uppercase" style="color:var(--gold-dark);letter-spacing:0.08em;">{{ v.category }}</span>
+            {% if v.verification_status == 'Verified' %}
+              <span class="badge-verified">✓ Verified</span>
+            {% else %}
+              <span class="badge-review">Needs Verification</span>
+            {% endif %}
+          </div>
+          <h3 class="h5 mb-2">{{ v.title }}</h3>
+          <p class="small text-muted mb-3">{{ v.description }}</p>
+          <div class="small border-top pt-2">
+            {% if v.contact_number %}<div><strong>Contact:</strong> {{ v.contact_number }}</div>{% endif %}
+            {% if v.address %}<div><strong>Address:</strong> {{ v.address }}</div>{% endif %}
+            {% if v.hours %}<div><strong>Hours:</strong> {{ v.hours }}</div>{% endif %}
+            <div class="text-muted mt-1" style="font-size:0.74rem;">Last reviewed: {{ v.last_verified }}</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Contact Enquiry Form -->
+    <div id="enquiry" class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="form-lux">
+          <span class="section-eyebrow">Direct Support</span>
+          <h2 class="h3 mb-2">Send a Tourist Enquiry</h2>
+          <p class="small text-muted mb-4">Need certified heritage guides, accessibility advice, or group itinerary help? Write to our desk.</p>
+          <form method="POST">
+            {{ form.hidden_tag() }}
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Full Name</label>
+                {{ form.name(class="form-control", placeholder="Your name") }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Email</label>
+                {{ form.email(class="form-control", placeholder="you@example.com") }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Phone (Optional)</label>
+                {{ form.phone(class="form-control", placeholder="+91 ...") }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Subject</label>
+                {{ form.subject(class="form-control", placeholder="Guided tour / accessibility / feedback") }}
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-semibold">Message</label>
+                {{ form.message(class="form-control", rows="4", placeholder="How can we assist your visit to Nashik?") }}
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn-gold">Submit Enquiry</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

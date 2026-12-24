@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Sign In — Nashik Heritage Explorer{% endblock %}
+
+{% block content %}
+<section class="section-pad" style="padding-top:8rem;min-height:85vh;display:flex;align-items:center;">
+  <div class="container-lux">
+    <div class="row justify-content-center">
+      <div class="col-md-6 col-lg-5">
+        <div class="form-lux p-4 p-md-5 shadow">
+          <span class="section-eyebrow">Welcome Back</span>
+          <h1 class="h2 mb-2">Sign In</h1>
+          <p class="small text-muted mb-4">Access your saved itineraries, favourites, and reviews.</p>
+
+          <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next')) }}">
+            {{ form.hidden_tag() }}
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Email Address or Username</label>
+              {{ form.email(class="form-control", id="loginEmail", placeholder="you@example.com") }}
+              {% for err in form.email.errors %}
+                <div class="text-danger small mt-1">{{ err }}</div>
+              {% endfor %}
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Password</label>
+              {{ form.password(class="form-control", id="loginPassword", placeholder="Enter password") }}
+              {% for err in form.password.errors %}
+                <div class="text-danger small mt-1">{{ err }}</div>
+              {% endfor %}
+            </div>
+            {% if form.csrf_token.errors %}
+              <div class="alert alert-danger small py-2">Session expired. Please try signing in again.</div>
+            {% endif %}
+            <div class="d-flex justify-content-between align-items-center mb-4 small">
+              <label class="form-check-label d-flex align-items-center gap-2">
+                {{ form.remember(class="form-check-input mt-0") }} Remember me
+              </label>
+              <a href="{{ url_for('auth.forgot_password') }}" style="color:var(--gold-dark);">Forgot password?</a>
+            </div>
+            <button type="submit" class="btn-gold w-100 mb-3">Sign In</button>
+          </form>
+
+          <div class="text-center small text-muted mb-3">
+            New here? <a href="{{ url_for('auth.register') }}" class="fw-bold" style="color:var(--navy);">Create an account</a>
+          </div>
+          <div class="p-3 rounded-3 small" style="background:var(--cream);border:1px solid var(--border);">
+            <div class="fw-bold mb-2">Demo Credentials (click to fill):</div>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-sm btn-outline-dark" onclick="document.getElementById('loginEmail').value='admin@nashikheritage.in';document.getElementById('loginPassword').value='Admin@123';">Fill Admin</button>
+              <button type="button" class="btn btn-sm btn-outline-dark" onclick="document.getElementById('loginEmail').value='traveler@nashikheritage.in';document.getElementById('loginPassword').value='Travel@123';">Fill Traveller</button>
+            </div>
+            <div class="mt-2 text-muted" style="font-size:0.78rem;">
+              Admin: <code>admin@nashikheritage.in</code> / <code>Admin@123</code><br>
+              Traveller: <code>traveler@nashikheritage.in</code> / <code>Travel@123</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

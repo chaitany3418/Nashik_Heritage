@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Interactive Itinerary Planner — Nashik Heritage Explorer{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container-lux">
+    <span class="section-eyebrow" style="color:var(--gold-light);">Smart Trip Builder</span>
+    <h1>Interactive Travel Itinerary Planner</h1>
+    <p>Organise Nashik attractions day-by-day, reorder stops, estimate expenses & road distance, save to your account, and export as PDF.</p>
+  </div>
+</section>
+
+<section class="section-pad-sm">
+  <div class="container-lux"
+       id="itineraryApp"
+       data-authenticated="{{ 'true' if current_user.is_authenticated else 'false' }}"
+       data-attractions='{{ attractions_json | tojson | safe }}'>
+
+    <!-- Summary KPI Strip -->
+    <div class="stats-strip mb-4" style="padding:1.4rem;">
+      <div class="stat-item">
+        <div class="stat-num" id="totalStopsVal" style="font-size:1.9rem;">0</div>
+        <div class="stat-label">Planned Stops</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="totalDistVal" style="font-size:1.9rem;">0 km</div>
+        <div class="stat-label">Est. Distance</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="totalBudgetVal" style="font-size:1.9rem;">₹0</div>
+        <div class="stat-label">Est. Total Cost</div>
+      </div>
+      <div class="stat-item d-flex flex-wrap align-items-center justify-content-center gap-2 no-print">
+        <button id="btnSaveItinerary" type="button" class="btn-gold btn-sm">Save Plan</button>
+        <button id="btnPdfItin" type="button" class="btn-outline-lux btn-sm">PDF</button>
+        <button id="btnPrintItin" type="button" class="btn-outline-lux btn-sm">Print</button>
+      </div>
+    </div>
+
+    <!-- Trip Setup Card -->
+    <div class="form-lux mb-4">
+      <div class="row g-3">
+        <div class="col-md-5">
+          <label class="form-label small fw-semibold">Itinerary Title</label>
+          <input id="itinTitle" type="text" class="form-control" value="My Nashik Heritage Escape">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">Primary Corridor</label>
+          <select id="itinDest" class="form-select">
+            <option value="">All Nashik</option>
+            {% for d in destinations %}
+              <option value="{{ d.id }}">{{ d.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Start Date</label>
+          <input id="itinStart" type="date" class="form-control">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">End Date</label>
+          <input id="itinEnd" type="date" class="form-control">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Travelers</label>
+          <input id="itinTravelers" type="number" min="1" max="30" value="2" class="form-control">
+        </div>
+        <div class="col-md-10">
+          <label class="form-label small fw-semibold">Overall Trip Notes</label>
+          <input id="itinNotes" type="text" class="form-control" placeholder="e.g. Early morning temple visits, vegetarian restaurants only...">
+        </div>
+      </div>
+    </div>
+
+    <!-- Day-by-Day Planner -->
+    <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+      <h2 class="h3 mb-0">Day-Wise Schedule</h2>
+      <button id="btnAddDay" type="button" class="btn-outline-navy">+ Add Another Day</button>
+    </div>
+    <div id="daysContainer"></div>
+
+    <!-- Saved Itineraries -->
+    {% if current_user.is_authenticated and saved_itineraries %}
+      <div class="mt-5 no-print">
+        <h3 class="h4 mb-3">Your Saved Itineraries</h3>
+        <div class="grid-3">
+          {% for itin in saved_itineraries %}
+            <div class="lux-card p-3 saved-itin-card" style="height:auto;">
+              <h4 class="h6 mb-1">{{ itin.title }}</h4>
+              <div class="small text-muted mb-2">{{ itin.start_date }} → {{ itin.end_date }} · {{ itin.travelers_count }} travelers</div>
+              <div class="small fw-semibold mb-3" style="color:var(--forest);">
+                Est. ₹{{ itin.estimated_budget|int }} · {{ itin.estimated_distance_km }} km · {{ itin.days|length }} days
+              </div>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn-navy btn-sm flex-fill" data-load-itin='{{ itin.to_dict() | tojson | safe }}'>Edit</button>
+                <button type="button" class="btn btn-sm btn-outline-danger" data-delete-itin="{{ itin.id }}">Delete</button>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% elif not current_user.is_authenticated %}
+      <div class="form-lux mt-4 text-center no-print">
+        <p class="mb-2">Sign in to save, edit, and revisit your custom itineraries anytime.</p>
+        <a href="{{ url_for('auth.login', next=url_for('itinerary.planner')) }}" class="btn-gold btn-sm">Sign In to Save Plans</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/itinerary.js') }}"></script>
+{% endblock %}

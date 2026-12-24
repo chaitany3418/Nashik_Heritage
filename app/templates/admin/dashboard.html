@@ -1,0 +1,76 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Overview — Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1" style="font-family:'Playfair Display',serif;">Heritage Platform Overview</h1>
+    <p class="text-muted small mb-0">Live database metrics for Nashik Heritage Explorer</p>
+  </div>
+  <a href="{{ url_for('admin.attraction_create') }}" class="btn btn-dark rounded-pill px-4">+ Add Attraction</a>
+</div>
+
+<div class="row g-3 mb-4">
+  {% for lbl, val in [
+    ('Attractions', stats.attractions),
+    ('Destinations', stats.destinations),
+    ('Heritage & Events', stats.heritage + stats.events),
+    ('Travel Guides', stats.guides),
+    ('Gallery Media', stats.gallery),
+    ('Saved Itineraries', stats.itineraries),
+    ('Reviews', stats.reviews),
+    ('Users', stats.users),
+    ('New Enquiries', stats.enquiries_new),
+    ('Newsletter Subs', stats.subscribers),
+  ] %}
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="admin-kpi">
+        <div class="num">{{ val }}</div>
+        <div class="lbl">{{ lbl }}</div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="admin-card">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Recent Enquiries</h2>
+        <a href="{{ url_for('admin.enquiries_list') }}" class="small">View all →</a>
+      </div>
+      {% for e in recent_enquiries %}
+        <div class="py-2 border-bottom small">
+          <div class="d-flex justify-content-between">
+            <strong>{{ e.subject }}</strong>
+            <span class="badge bg-warning-subtle text-dark">{{ e.status }}</span>
+          </div>
+          <div class="text-muted">{{ e.name }} · {{ e.email }}</div>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No enquiries yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="admin-card">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Recent Reviews</h2>
+        <a href="{{ url_for('admin.reviews_list') }}" class="small">Moderate →</a>
+      </div>
+      {% for r in recent_reviews %}
+        <div class="py-2 border-bottom small">
+          <div class="d-flex justify-content-between">
+            <strong>{{ r.attraction.name if r.attraction else '' }}</strong>
+            <span class="text-warning-emphasis fw-bold">{{ '★' * r.rating }}</span>
+          </div>
+          <div class="text-muted">{{ r.user.full_name if r.user else 'Guest' }} — {{ r.comment[:80] }}...</div>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No reviews yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
