@@ -31,6 +31,15 @@ def haversine_km(lat1, lon1, lat2, lon2):
     return round(2 * r * math.asin(math.sqrt(a)) * 1.25, 1)  # road factor
 
 
+@api_bp.route("/health", methods=["GET"])
+def health_check():
+    return jsonify({
+        "status": "ok",
+        "attractions": Attraction.query.count(),
+        "destinations": Destination.query.count(),
+    })
+
+
 @api_bp.route("/destinations", methods=["GET"])
 def get_destinations():
     items = Destination.query.order_by(Destination.is_featured.desc(), Destination.name).all()

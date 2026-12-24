@@ -127,12 +127,18 @@ def create_app(config_name: str = "default") -> Flask:
         db.session.rollback()
         return render_template("errors/500.html"), 500
 
-    # Ensure tables & initial seed data exist (critical for serverless cold starts like Vercel)
-    with app.app_context():
+    # Lazy DB initialization so module import never fails on serverless platforms
+    app._db_ready = False
+
+    @app.before_request
+    def ensure_db_ready():
+        if app._db_ready:
+            return
         from app.models import Attraction
+        from app.seed_data import seed_database
         db.create_all()
         if Attraction.query.count() == 0:
-            from seed import seed_database
             seed_database()
+        app._db_ready = True
 
     return app

@@ -6,13 +6,21 @@ BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 load_dotenv(os.path.join(BASE_DIR, ".env"))
 
 
-IS_VERCEL = bool(os.environ.get("VERCEL"))
+IS_VERCEL = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
+
+
+def _resolve_db_uri() -> str:
+    env_uri = os.environ.get("DATABASE_URL", "").strip()
+    if IS_VERCEL:
+        if not env_uri or (env_uri.startswith("sqlite:") and not env_uri.startswith("sqlite:////tmp/")):
+            return "sqlite:////tmp/nashik_heritage.db"
+        return env_uri
+    return env_uri or f"sqlite:///{os.path.join(BASE_DIR, 'nashik_heritage.db')}"
 
 
 class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY", "nashik-heritage-luxury-secret-key-2026-change-in-prod")
-    _default_db = "/tmp/nashik_heritage.db" if IS_VERCEL else os.path.join(BASE_DIR, "nashik_heritage.db")
-    SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL", f"sqlite:///{_default_db}")
+    SQLALCHEMY_DATABASE_URI = _resolve_db_uri()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
 
