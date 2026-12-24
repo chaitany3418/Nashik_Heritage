@@ -33,11 +33,24 @@ def haversine_km(lat1, lon1, lat2, lon2):
 
 @api_bp.route("/health", methods=["GET"])
 def health_check():
-    return jsonify({
-        "status": "ok",
-        "attractions": Attraction.query.count(),
-        "destinations": Destination.query.count(),
-    })
+    from flask import current_app
+    if getattr(current_app, "_db_error", None):
+        return jsonify({"status": "db_error", "error": current_app._db_error}), 500
+    try:
+        if not getattr(current_app, "_db_ready", False):
+            from app.seed_data import seed_database
+            db.create_all()
+            if Attraction.query.count() == 0:
+                seed_database()
+            current_app._db_ready = True
+        return jsonify({
+            "status": "ok",
+            "attractions": Attraction.query.count(),
+            "destinations": Destination.query.count(),
+        })
+    except Exception:
+        import traceback
+        return jsonify({"status": "error", "error": traceback.format_exc()}), 500
 
 
 @api_bp.route("/destinations", methods=["GET"])

@@ -129,16 +129,25 @@ def create_app(config_name: str = "default") -> Flask:
 
     # Lazy DB initialization so module import never fails on serverless platforms
     app._db_ready = False
+    app._db_error = None
 
     @app.before_request
     def ensure_db_ready():
+        from flask import request
+        if request.path == "/api/health":
+            return
         if app._db_ready:
             return
-        from app.models import Attraction
-        from app.seed_data import seed_database
-        db.create_all()
-        if Attraction.query.count() == 0:
-            seed_database()
-        app._db_ready = True
+        try:
+            from app.models import Attraction
+            from app.seed_data import seed_database
+            db.create_all()
+            if Attraction.query.count() == 0:
+                seed_database()
+            app._db_ready = True
+        except Exception:
+            import traceback
+            app._db_error = traceback.format_exc()
+            print("DB_INIT_ERROR:", app._db_error, flush=True)
 
     return app
